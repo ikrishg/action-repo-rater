@@ -1,5 +1,5 @@
 name: Repo Rater Action
-description: 'Sunset. RepoRater has been discontinued; this action is no longer maintained.'
+description: 'Archived. Posted a RepoRater vote request on closed issues and PRs. RepoRater is shut down.'
 branding:
   color: blue
   icon: heart
@@ -17,22 +17,27 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+    - env:
+        MESSAGE: ${{ inputs.message }}
+      uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
       with:
         github-token: ${{ inputs.github-token }}
         script: |
+          // The message is read from the environment, not pasted into this script,
+          // so quotes or expressions in it cannot break out of the JS string.
           core.info('Creating a comment on the issue/pr')
           core.debug(JSON.stringify(context, null, 2))
 
           if (context.issue.number === undefined) {
             core.setFailed('This action can only be run on issues or pull requests')
+            return
           }
 
           const comment = await github.rest.issues.createComment({
             issue_number: context.issue.number,
             owner: context.repo.owner,
             repo: context.repo.repo,
-            body: '${{ inputs.message }}'
+            body: process.env.MESSAGE
           })
 
           if (comment.status !== 201) {
