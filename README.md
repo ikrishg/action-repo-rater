@@ -1,33 +1,22 @@
-> Cascade Sunsetted. RepoRater has been sunset.
-
 <div align="center">
-  <img src="https://github.com/EddieHubCommunity.png" height="100px" width="100px" style="border-radius: 100%;" />
-  <br />
+  <img src="https://github.com/EddieHubCommunity.png" height="100px" width="100px" style="border-radius: 100%;" alt="EddieHub logo" />
   <h1>Repo Rater Action</h1>
-  <p>Get votes on <a href="https://repo-rater.eddiehub.io">EddieHub Repo Rater</a> without lifting a finger 🌟</p>
+  <p>A GitHub Action that commented on closed issues and pull requests asking for a vote on EddieHub RepoRater.</p>
 </div>
 
-## ❓ Why `action-repo-rater`?
+> **Status: archived, only a comment bot now.** [RepoRater](https://github.com/EddieHubCommunity/RepoRater) was shut down and its upstream repository is archived. The site this action linked to (`repo-rater.eddiehub.io`) did not resolve when last checked (December 2026). If you still use the action, it posts a comment with a dead link. Do not add it to new repositories.
 
-- 🍭 Get votes on your repository without lifting a finger
-- 🐙 Automatically comment on issues and pull requests to get votes
-- 🤖 Rank up on the [EddieHub Repo Rater](https://repo-rater.eddiehub.io)
+## What it was
 
-## 📦 Usage
+When an issue or pull request was closed, the action posted a comment asking contributors to rate the repository's developer experience on RepoRater and to star it. It is a small composite action built on `actions/github-script`. It does not call the RepoRater API and does not use [repo-rater.js](https://github.com/ikrishg/repo-rater.js). It only linked to the website.
 
-### Allow github-actions to create comments
+## What it depended on that is gone
 
-1. Go to Settings -> Actions
-   
-   <img width="1582" alt="GitHub Action Settings Page" src="https://github.com/ikrishg/action-repo-rater/assets/135469703/bbff3611-9085-4904-855e-7abd05433bef">
+- The RepoRater website and its `/rate` page, which the default message links to. You can set your own `message` input, but then there is nothing left that the action is for.
 
-2. Enable `write` permission for GitHub Actions
-   
-   <img width="1582" alt="image" src="https://github.com/ikrishg/action-repo-rater/assets/135469703/3888f62e-9606-4ac5-a2d7-6ab5cb9bad55">
+## Usage (for reference)
 
-### Creation Action File
-
-Create a file called `.github/workflows/repo-rater.yml`
+Allow GitHub Actions to write comments (Settings, Actions, General, Workflow permissions: read and write). Then add `.github/workflows/repo-rater.yml`:
 
 ```yml
 name: repo-rater
@@ -47,15 +36,20 @@ jobs:
   repo-rater:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: kkrishguptaa/action-repo-rater@v1
+      - uses: ikrishg/action-repo-rater@v1.0.6
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-## 📝 Configuration
+There is no floating `v1` tag, so pin to a full version such as `v1.0.6`, the last release.
 
-| Key               | Description                                                                 | Required | Default Value |
-| ----------------- | --------------------------------------------------------------------------- | -------- | ------------- |
-| github-token      | The GitHub token to use for authentication, Use this if you want the comment to be posted a user rather than `github-actions` | true | Please set value as `${{ secrets.GITHUB_TOKEN }}` |
-| message           | The message to post on the issue or pull request                              | false    | `Thank you all for contributing to this repo! Please take a moment to rate its DX on [EddieHub Repo Rater](https://repo-rater.eddiehub.io/rate?owner=${{ github.repository_owner }}&name=${{ github.event.repository.name }}) and star it 💓` |
+## Inputs
+
+| Key | Description | Required | Default |
+| --- | --- | --- | --- |
+| `github-token` | Token used to post the comment. Use a personal token if you want the comment to come from a user instead of `github-actions`. | yes | `${{ github.token }}` |
+| `message` | Comment text (Markdown). | yes | A thank-you note linking to the RepoRater rating page for the current repository. |
+
+## License
+
+GPL-3.0. See [LICENSE](LICENSE).
