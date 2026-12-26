@@ -41,7 +41,10 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-There is no floating `v1` tag, so pin to a full version such as `v1.0.6`, the last release.
+There is no floating `v1` tag. Two things to know about the releases:
+
+- `v1.0.6`, the last one, pastes `message` straight into its script. Keep the default message, or write one line without quotes or backslashes, and never build it from issue or pull request text: that would let the author run code in your workflow. The fix is on `main` only.
+- Do not use `v1.0.5`. Its token default reads `secrets`, which an action file cannot do, so it fails to load.
 
 ## Inputs
 
